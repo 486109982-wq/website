@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04100c">
+<title>资源仓库 · 网盘资源跳转页</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ============ 基础 ============ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --acc:#00e08a;
+  --acc-soft:#7dffcb;
+  --bg:#04100c;
+  --card:rgba(255,255,255,.032);
+  --stroke:rgba(255,255,255,.07);
+  --t1:#f2fff9;
+  --t2:#b2c9be;
+  --t3:#7e9789;
+  --t4:#5f7568;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-kerning:normal;
+  font-feature-settings:"palt" 1;
+  text-rendering:optimizeLegibility;
+  background:var(--bg);
+  color:var(--t1);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  padding:0 0 calc(32px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+
+/* ============ 背景：极简柔光 ============ */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg::before{
+  content:"";position:absolute;left:50%;top:-32vh;width:120vw;height:80vh;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 50%,rgba(0,224,138,.15),rgba(0,224,138,.04) 45%,transparent 70%);
+  filter:blur(30px);
+}
+.bg::after{
+  content:"";position:absolute;left:50%;bottom:-30vh;width:110vw;height:60vh;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 50%,rgba(0,140,110,.10),transparent 70%);
+  filter:blur(40px);
+}
+
+/* ============ 布局 ============ */
+.wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:0 24px}
+
+/* 入场动画 */
+.rise{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.05s}.d2{animation-delay:.12s}.d3{animation-delay:.2s}
+.d4{animation-delay:.28s}.d5{animation-delay:.36s}.d6{animation-delay:.44s}
+.d7{animation-delay:.52s}
+
+/* ============ 顶部 ============ */
+.top{
+  padding-top:calc(26px + env(safe-area-inset-top));
+  text-align:center;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid rgba(0,224,138,.22);
+  background:rgba(0,224,138,.06);
+  font-size:10.5px;letter-spacing:.12em;color:#9fe9c6;font-weight:500;
+  padding:6px 13px;
+}
+.badge i{
+  width:6px;height:6px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 8px rgba(0,224,138,.9);
+  animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.badge .sep{width:1px;height:10px;background:rgba(0,224,138,.28);margin:0 1px}
+.badge .clk{
+  font-size:11.5px;letter-spacing:.05em;font-weight:600;
+  color:#ddfff1;font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+  min-width:5.6em;text-align:left;
+}
+
+/* 图标 */
+.icon{
+  position:relative;width:88px;height:88px;margin:56px auto 0;
+  display:grid;place-items:center;
+}
+.icon .halo{
+  position:absolute;inset:-40px;border-radius:50%;z-index:0;
+  background:radial-gradient(circle,rgba(0,224,138,.34),rgba(0,224,138,.07) 55%,transparent 72%);
+  filter:blur(16px);
+  animation:halo 4.5s ease-in-out infinite;
+}
+@keyframes halo{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+
+.icon .ring{position:absolute;border-radius:50%;pointer-events:none}
+
+/* 内圈：快速旋转的虚线 */
+.icon .ring.a{
+  inset:-14px;
+  border:1.5px dashed rgba(125,255,212,.62);
+  animation:spin 7s linear infinite;
+}
+/* 中圈：亮青色跑动的弧（最显眼的那一层） */
+.icon .ring.b{
+  inset:-26px;
+  border:2px solid transparent;
+  border-top-color:#7dffd4;
+  border-right-color:rgba(125,255,212,.35);
+  filter:drop-shadow(0 0 8px rgba(0,224,138,.75));
+  animation:spin 3.2s linear infinite;
+}
+/* 外圈：慢速反向 + 轨道光点 */
+.icon .ring.c{
+  inset:-40px;
+  border:1px solid rgba(125,255,212,.26);
+  animation:spin 16s linear infinite reverse;
+}
+.icon .ring.c::after{
+  content:"";position:absolute;top:-3.5px;left:50%;
+  width:6px;height:6px;margin-left:-3px;border-radius:50%;
+  background:#9dffe0;
+  box-shadow:0 0 12px 3px rgba(110,255,215,.8);
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.icon .core{
+  position:relative;z-index:1;
+  width:100%;height:100%;
+  border-radius:22px;
+  display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(0,224,138,.16),rgba(0,224,138,.03));
+  border:1px solid rgba(0,224,138,.28);
+  box-shadow:0 18px 46px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.icon .core svg{
+  width:36px;height:36px;
+  stroke:var(--acc-soft);fill:none;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 10px rgba(0,224,138,.6));
+}
+
+/* 标题 */
+h1{
+  margin-top:56px;
+  font-size:38px;line-height:1.25;font-weight:500;letter-spacing:.06em;
+  color:#f4fffa;
+  text-shadow:0 0 30px rgba(0,224,138,.18);
+}
+.sub span{display:inline}
+.sub{
+  margin:20px auto 0;max-width:26.5em;
+  font-size:15px;line-height:1.98;color:#d6e0da;font-weight:400;letter-spacing:.02em;
+  text-wrap:pretty;
+}
+.warn{
+  margin:14px auto 0;max-width:26.5em;
+  font-size:15px;line-height:1.98;color:#8fa096;font-weight:400;letter-spacing:.02em;
+  text-wrap:pretty;
+}
+
+/* ============ 卡片 ============ */
+.card{
+  margin-top:26px;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.10);
+  background:var(--card);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  overflow:hidden;
+}
+
+/* 统计 */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  padding:28px 4px 24px;text-align:center;
+}
+.stat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stat+.stat::before{
+  content:"";position:absolute;left:0;top:12%;bottom:12%;width:1px;
+  background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.12),rgba(255,255,255,.02));
+}
+.stat b{
+  display:block;font-size:30px;font-weight:600;letter-spacing:.02em;line-height:1.12;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#effff9 0%,#a9f8d5 42%,#58e5b0 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 12px rgba(0,224,138,.18));
+}
+.stat span{
+  display:block;margin-top:10px;
+  font-size:12.5px;color:#9aada1;letter-spacing:.12em;font-weight:400;
+}
+
+/* 按钮 */
+.actions{padding:0 16px 16px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;border:0;cursor:pointer;font-family:inherit;
+  transition:transform .2s cubic-bezier(.22,.61,.36,1),background .2s ease,border-color .2s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn-main{
+  height:56px;border-radius:14px;
+  font-size:16.5px;font-weight:500;letter-spacing:.1em;color:#031a10;
+  background:linear-gradient(180deg,#22efa4,#00d386);
+  box-shadow:0 10px 28px rgba(0,211,134,.28);
+}
+.btn-main:active{box-shadow:0 6px 16px rgba(0,211,134,.22)}
+.btn-main svg{width:18px;height:18px;stroke:#031a10;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn-sub{
+  height:48px;border-radius:12px;
+  font-size:13.5px;font-weight:400;letter-spacing:.05em;color:#cfe8de;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--stroke);
+}
+.btn-sub:active{background:rgba(255,255,255,.06)}
+.btn-sub svg{width:16px;height:16px;stroke:#9fbfb2;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* 提示 */
+.tip{
+  margin-top:16px;
+  display:flex;align-items:flex-start;gap:8px;
+  padding:0 2px;
+  font-size:12.5px;line-height:1.85;color:#8ba396;font-weight:300;letter-spacing:.02em;
+  text-align:left;
+}
+.tip i{
+  flex:0 0 auto;margin-top:6px;
+  width:4px;height:4px;border-radius:50%;background:#3d5b4f;
+}
+.tip span{flex:1 1 auto}
+.tip em{font-style:normal;color:#8fe8bf;font-weight:400}
+
+/* ============ 免责声明 ============ */
+.legal{padding:22px 20px 24px}
+.legal h3{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:500;letter-spacing:.12em;color:#d6ece1;
+}
+.legal h3 i{
+  width:3px;height:13px;border-radius:2px;background:var(--acc);
+  box-shadow:0 0 8px rgba(0,224,138,.6);
+}
+.legal p{
+  margin-top:14px;
+  font-size:13px;line-height:2;color:#93ab9f;font-weight:300;letter-spacing:.02em;
+}
+
+/* 页脚 */
+.foot{
+  margin-top:28px;text-align:center;
+  font-size:11px;color:var(--t4);letter-spacing:.1em;font-weight:300;
+}
+.foot span{color:#7e9889}
+
+/* ============ 打开网盘 ============ */
+.loading{
+  position:fixed;inset:0;z-index:99;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#04100c;
+  opacity:0;visibility:hidden;transition:opacity .28s ease;
+}
+.loading.on{opacity:1;visibility:visible}
+.loading .lw{position:relative;display:grid;place-items:center}
+.loading .lw::before{
+  content:"";position:absolute;inset:-52px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,224,138,.36),rgba(0,224,138,.10) 48%,transparent 70%);
+  filter:blur(22px);
+}
+.loading .li{
+  position:relative;width:88px;height:88px;border-radius:26px;
+  display:grid;place-items:center;
+  background:linear-gradient(165deg,#3adfae 0%,#20c795 45%,#12a97e 100%);
+  box-shadow:0 14px 40px rgba(0,196,140,.32),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.loading .li svg{
+  width:40px;height:40px;
+  stroke:#05130d;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.loading .lt{
+  margin-top:26px;font-size:15px;letter-spacing:.22em;color:#c6d4cd;font-weight:400;
+}
+.loading .bar{
+  margin-top:24px;width:240px;height:3px;border-radius:3px;
+  background:rgba(255,255,255,.07);overflow:hidden;
+}
+.loading .bar i{
+  display:block;height:100%;width:0;border-radius:3px;
+  background:linear-gradient(90deg,#12c58c,#4df0b8);
+  box-shadow:0 0 10px rgba(0,224,138,.6);
+}
+.loading.on .bar i{animation:grow 1.5s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes grow{from{width:0}to{width:100%}}
+.loading .dots{display:flex;align-items:center;gap:14px;margin-top:22px}
+.loading .dots i{
+  width:8px;height:8px;border-radius:50%;background:#22e0a0;
+  opacity:.28;
+}
+.loading.on .dots i{animation:dotp 1.2s ease-in-out infinite}
+.loading.on .dots i:nth-child(2){animation-delay:.18s}
+.loading.on .dots i:nth-child(3){animation-delay:.36s}
+@keyframes dotp{0%,100%{opacity:.22;transform:scale(.9)}45%{opacity:1;transform:scale(1)}}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:36px;transform:translate(-50%,16px);
+  z-index:120;max-width:86vw;padding:11px 18px;border-radius:12px;
+  background:rgba(10,28,21,.96);border:1px solid rgba(255,255,255,.09);
+  color:#d6ece1;font-size:12.5px;line-height:1.7;text-align:center;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  opacity:0;visibility:hidden;transition:.26s ease;
+}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@media (max-width:360px){
+  h1{font-size:32px}
+  .sub{font-size:13.5px}
+  .warn{font-size:12px}
+  .stat b{font-size:25px}
+  .badge{font-size:9.5px;letter-spacing:.14em}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rise{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header class="top">
+    <div class="badge rise d1"><i></i><span id="badgeText">中国时间</span><span class="sep"></span><span class="clk" id="clock">--:--:--</span></div>
+
+    <div class="icon rise d2">
+      <span class="halo"></span>
+      <span class="ring c"></span>
+      <span class="ring a"></span>
+      <span class="ring b"></span>
+      <span class="core">
+        <svg viewBox="0 0 24 24">
+          <path d="M6.5 18h11a3.5 3.5 0 0 0 .3-6.98A5 5 0 0 0 8.2 10.1 3.9 3.9 0 0 0 6.5 18z"/>
+          <path d="M12 10.6v5.1"/><path d="M9.9 13.6 12 15.7l2.1-2.1"/>
+        </svg>
+      </span>
+    </div>
+
+    <h1 class="rise d3" id="siteName">资源仓库</h1>
+
+    <p class="sub rise d4" id="desc1">本站为开发者整理常用网盘资源与学习资料，提供统一的网盘跳转入口。</p>
+    <p class="warn rise d4" id="desc2">请勿使用本站资源从事任何破坏网络环境、违反法律法规的行为。</p>
+  </header>
+
+  <section class="card rise d5">
+    <div class="stats">
+      <div class="stat"><b id="s1v">1,286+</b><span id="s1l">网盘资源</span></div>
+      <div class="stat"><b id="s2v">24+</b><span id="s2l">资源分类</span></div>
+      <div class="stat"><b id="s3v">3.6万+</b><span id="s3l">累计下载</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-main" id="goMain">
+        <svg viewBox="0 0 24 24"><path d="M13 5h6v6"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>
+        <span>进入网盘</span>
+      </button>
+
+      <div class="btn-row">
+        <button class="btn btn-sub" id="goB1">
+          <svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>
+          <span>备用地址 ①</span>
+        </button>
+        <button class="btn btn-sub" id="goB2">
+          <svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>
+          <span>备用地址 ②</span>
+        </button>
+      </div>
+
+      <p class="tip"><i></i><span id="tipText"></span></p>
+    </div>
+  </section>
+
+  <section class="card legal rise d6">
+    <h3><i></i>免责声明</h3>
+    <p id="legalText"></p>
+  </section>
+
+  <p class="foot rise d7" id="footText">© 2026 <span>资源仓库</span> · 网盘资源跳转页</p>
+</main>
+
+<div class="loading" id="loading">
+  <div class="lw">
+    <div class="li">
+      <svg viewBox="0 0 24 24">
+        <path d="M6.5 18h11a3.5 3.5 0 0 0 .3-6.98A5 5 0 0 0 8.2 10.1 3.9 3.9 0 0 0 6.5 18z"/>
+        <path d="M12 10.6v5.4"/><path d="M9.7 13.7 12 16l2.3-2.3"/>
+      </svg>
+    </div>
+  </div>
+  <p class="lt">正在打开网盘</p>
+  <div class="bar"><i></i></div>
+  <div class="dots"><i></i><i></i><i></i></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================
+   ① 只改这里就能变成你自己的页面
+   ========================================================== */
+var CONFIG = {
+  siteName: "资源仓库",
+  badge:    "中国时间",
+  desc1:    "本站为开发者整理常用网盘资源与学习资料，提供统一的网盘跳转入口。",
+  desc2:    "请勿使用本站资源从事任何破坏网络环境、违反法律法规的行为。",
+
+  stats: [
+    { v: "1,286+", l: "网盘资源" },
+    { v: "24+",    l: "资源分类" },
+    { v: "3.6万+", l: "累计下载" }
+  ],
+
+  tip: "若所在地区暂无法访问网盘，请通过「爱加速」更换网络线路后再进入。",
+
+  // ↓↓↓ 换成你自己的网盘链接（留 xxxxx 或空着会提示你替换）
+  mainUrl:    "https://pan.quark.cn/s/3c0b7e4d8742",
+  backupUrl1: "https://pan.quark.cn/s/97d2025e2b69",
+  backupUrl2: "https://pan.quark.cn/s/97d2025e2b69",
+
+  legalText: "本站仅提供资源索引与跳转服务，所有文件均存放于第三方网盘平台，本站不存储任何文件。资源均来自互联网公开渠道，仅供学习研究与技术交流使用，请于下载后 24 小时内删除。任何人不得将本站内容用于商业用途或任何违法违规行为，因使用本站资源所产生的一切后果由使用者自行承担，本站不承担任何法律责任。",
+
+  footerYear: "2026"
+};
+
+/* ==========================================================
+   ② 渲染
+   ========================================================== */
+(function render(){
+  function $(id){ return document.getElementById(id); }
+
+  $("siteName").textContent = CONFIG.siteName;
+  $("badgeText").textContent = CONFIG.badge;
+  (function renderDesc(){
+    var el = $("desc1");
+    el.textContent = "";
+    var lines = Array.isArray(CONFIG.desc1) ? CONFIG.desc1 : [CONFIG.desc1];
+    lines.forEach(function(t){
+      var b = document.createElement("span");
+      b.textContent = t;
+      el.appendChild(b);
+    });
+  })();
+  $("desc2").textContent = CONFIG.desc2;
+  $("legalText").textContent = CONFIG.legalText;
+
+  (function renderTip(){
+    var el = $("tipText");
+    if (!el) return;
+    el.textContent = "";
+    if (!CONFIG.tip) return;
+    var KEY = "爱加速";
+    var idx = CONFIG.tip.indexOf(KEY);
+    if (idx < 0) { el.textContent = CONFIG.tip; return; }
+    el.appendChild(document.createTextNode(CONFIG.tip.slice(0, idx)));
+    var em = document.createElement("em");
+    em.textContent = KEY;
+    el.appendChild(em);
+    el.appendChild(document.createTextNode(CONFIG.tip.slice(idx + KEY.length)));
+  })();
+
+  for (var i = 0; i < 3; i++) {
+    var s = CONFIG.stats[i] || { v: "0", l: "" };
+    $("s" + (i + 1) + "v").textContent = s.v;
+    $("s" + (i + 1) + "l").textContent = s.l;
+  }
+
+  var foot = $("footText");
+  foot.innerHTML = "";
+  foot.appendChild(document.createTextNode("© " + CONFIG.footerYear + " "));
+  var sp = document.createElement("span");
+  sp.textContent = CONFIG.siteName;
+  foot.appendChild(sp);
+  foot.appendChild(document.createTextNode(" · 网盘资源跳转页"));
+
+  document.title = CONFIG.siteName + " · 网盘资源跳转页";
+})();
+
+
+/* ==========================================================
+   ③ 中国时间（每秒走动，固定 UTC+8，不受访客时区影响）
+   ========================================================== */
+(function clock(){
+  var el = document.getElementById("clock");
+  if (!el) return;
+  var pad = function(n){ return n < 10 ? "0" + n : "" + n; };
+  var fmt;
+  try {
+    fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Shanghai", hour12: false,
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+  } catch (e) { fmt = null; }
+
+  function tick(){
+    var t;
+    if (fmt) {
+      t = fmt.format(new Date());
+    } else {
+      var d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
+      t = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+    el.textContent = t;
+  }
+  tick();
+
+  var timer = null;
+  function start(){
+    if (timer) return;
+    tick();
+    // 对齐到整秒，避免秒数跳动不均匀
+    timer = setTimeout(function(){
+      tick();
+      timer = setInterval(tick, 1000);
+    }, 1000 - (Date.now() % 1000));
+  }
+  function stop(){ clearTimeout(timer); clearInterval(timer); timer = null; }
+
+  start();
+  document.addEventListener("visibilitychange", function(){
+    document.hidden ? stop() : start();
+  });
+  window.addEventListener("pageshow", function(e){ if (e.persisted) start(); });
+})();
+
+/* ==========================================================
+   ④ 交互
+   ========================================================== */
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2600);
+}
+
+function isValid(url){
+  return typeof url === "string" && /^https?:\/\//i.test(url) && url.indexOf("xxxxx") === -1;
+}
+
+var loadingEl = document.getElementById("loading");
+var jumping = false;
+
+function openLink(url){
+  if (jumping) return;
+  if (!isValid(url)) {
+    toast("请先把 CONFIG 里的网盘链接换成你自己的（现在是 xxxxx 占位）");
+    return;
+  }
+  jumping = true;
+  loadingEl.classList.remove("on");
+  void loadingEl.offsetWidth;
+  loadingEl.classList.add("on");
+
+  setTimeout(function(){
+    window.location.href = url;
+    setTimeout(function(){
+      loadingEl.classList.remove("on");
+      jumping = false;
+    }, 2200);
+  }, 1500);
+}
+
+document.getElementById("goMain").addEventListener("click", function(){ openLink(CONFIG.mainUrl); });
+document.getElementById("goB1").addEventListener("click", function(){ openLink(CONFIG.backupUrl1); });
+document.getElementById("goB2").addEventListener("click", function(){ openLink(CONFIG.backupUrl2); });
+
+window.addEventListener("pageshow", function(e){
+  if (e.persisted) {
+    loadingEl.classList.remove("on");
+    jumping = false;
+  }
+});
+</script>
+</body>
+</html>
