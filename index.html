@@ -336,6 +336,56 @@ h1{
 /* ===== 禁用页面缩放（双指/双击放大） ===== */
 html,body{touch-action:manipulation;}
 
+/* ===== 扫光：第一个卡片整体 + 进入网盘主按钮 ===== */
+.shine-card{position:relative;overflow:hidden}
+.shine-card::before{
+  content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.12),rgba(125,255,203,.10),transparent);
+  transform:skewX(-18deg);pointer-events:none;z-index:0;
+  animation:cardSheen 5s ease-in-out infinite;
+}
+@keyframes cardSheen{0%{left:-60%;opacity:0}15%{opacity:1}55%{left:130%;opacity:1}100%{left:130%;opacity:0}}
+.btn-main{position:relative;overflow:hidden;animation:btnBreath 2.6s ease-in-out infinite}
+.btn-main::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(120deg,#2ff0a8,#17cf86,#3ff5b4,#17cf86,#2ff0a8);
+  background-size:200% 100%;pointer-events:none;
+  animation:btnFlow 3.6s linear infinite;
+}
+.btn-main>*{position:relative;z-index:1}
+@keyframes btnBreath{0%,100%{box-shadow:0 10px 28px rgba(0,211,134,.28)}50%{box-shadow:0 10px 38px rgba(0,211,134,.55),0 0 22px rgba(125,255,203,.35)}}
+@keyframes btnFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+
+/* ===== 整体缩小：全部文字 + 头像 ===== */
+.icon{width:70px;height:70px;margin-top:40px}
+.icon .halo{inset:-31px}
+.icon .ring.a{inset:-11px}
+.icon .ring.b{inset:-20px}
+.icon .ring.c{inset:-31px}
+.icon .core{border-radius:18px}
+.icon .core svg{width:29px;height:29px}
+.badge{font-size:9px;gap:6px;padding:5px 11px}
+.badge .clk{font-size:9.5px}
+h1{font-size:30px;margin-top:38px}
+.sub{font-size:12.5px;margin-top:14px;max-width:100%}
+.warn{font-size:12.5px;margin-top:8px;max-width:100%}
+.stat b{font-size:24px}
+.stat span{font-size:11px;margin-top:8px}
+.btn-main{height:48px;font-size:14px;gap:7px}
+.btn-main svg{width:16px;height:16px}
+.btn-sub{height:42px;font-size:12px}
+.btn-sub svg{width:14px;height:14px}
+.tip{font-size:11px}
+.legal h3{font-size:11.5px}
+.legal p{font-size:11.5px}
+.foot{font-size:9.5px}
+.toast{font-size:11px}
+.loading .li{width:70px;height:70px;border-radius:20px}
+.loading .li svg{width:32px;height:32px}
+.loading .lt{font-size:13px}
+
+
 </style>
 </head>
 <body>
@@ -365,7 +415,7 @@ html,body{touch-action:manipulation;}
     <p class="warn rise d4" id="desc2">请勿使用本站资源从事任何破坏网络环境、违反法律法规的行为。</p>
   </header>
 
-  <section class="card rise d5">
+  <section class="card shine-card rise d5">
     <div class="stats">
       <div class="stat"><b id="s1v">1,286+</b><span id="s1l">网盘资源</span></div>
       <div class="stat"><b id="s2v">24+</b><span id="s2l">资源分类</span></div>
@@ -398,7 +448,7 @@ html,body{touch-action:manipulation;}
     <p id="legalText"></p>
   </section>
 
-  <p class="foot rise d7" id="footText">© 2026 <span>资源仓库</span> · 网盘资源跳转页</p>
+  <p class="foot rise d7" id="footText">© 2023-2027 <span>资源仓库</span> · 网盘资源跳转页</p>
 </main>
 
 <div class="loading" id="loading">
